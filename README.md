@@ -108,9 +108,9 @@ HTML/CSS/JSのみで動作し、ビルド不要。
 
 `common/horror.js` の `shadowFigures` は `kind: "man"` で男性のシルエットになる。
 
-### 「写真の余白」（`works/shashin-no-yohaku`）の専用演出
+### 「写真の余白」（`works/shashin-no-yohaku`）と「へりの者」（`works/heri-no-mono`）の専用演出
 
-「ひとりぶん」(01) と「へりの者」(02〜06) の連作。`script.js` に、写真 (`Photo`)・逆さに映るピントガラス (`Finder`)・光る窓 (`Win`)・右の余白に立つ影 (`ghost`)・草履 (`zori`) をまとめている。「右」の音は右の耳から鳴らす。原稿の `1.txt` / `2.txt` は公開対象外（`.gitignore`）。
+2つの作品だが、演出と素材は共通。`works/shashin-no-yohaku/script.js` に、写真 (`Photo`)・逆さに映るピントガラス (`Finder`)・光る窓 (`Win`)・右の余白に立つ影 (`ghost`)・草履 (`zori`) をまとめていて、「へりの者」のページはそれを読み込んでいる。「右」の音は右の耳から鳴らす。原稿の `1.txt` / `2.txt` は公開対象外（`.gitignore`）。
 
 素材クレジットは `works/*/assets/CREDITS.md` に記載。
 

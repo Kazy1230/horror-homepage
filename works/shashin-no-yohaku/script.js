@@ -5,7 +5,8 @@
 //
 // この作品の約束事：「右」の音は、右の耳から聞こえる。怖がらせ方は、静かに、さりげなく。
 
-const A = "assets/";
+// 素材は、このスクリプトのある場所を基準にする（「へりの者」のページからも同じ素材を使う）
+const A = new URL("assets/", document.currentScript.src).href;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rand = (a, b) => a + Math.random() * (b - a);
 const S = (name, opts) => HorrorFX.playSample(name, opts);
@@ -495,7 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (body.dataset.entryGate === "true") {
     const gate = HorrorFX.initEntryGate({
       warning: "⚠ 閲覧注意",
-      title: "――右を、空けてください――",
+      title: body.dataset.gateTitle,
       note: "静かな物語です。突然の光と音があります。ヘッドホンでの閲覧をおすすめします。",
       sound: "gate",
       maxWait: 1600,
@@ -506,7 +507,7 @@ document.addEventListener("DOMContentLoaded", () => {
       },
     });
     gate.classList.add("sy-gate");
-    gate.insertAdjacentHTML("afterbegin", '<div class="sy-gate__print"><img src="' + img("photo-aki") + '" alt="右端がひとりぶん空いた、古い家族写真"></div>');
+    gate.insertAdjacentHTML("afterbegin", '<div class="sy-gate__print"><img src="' + img("photo-" + body.dataset.gatePhoto) + '" alt="右端がひとりぶん空いた、古い家族写真"></div>');
   } else {
     // ゲートのないページでは、このページ自身での最初の操作（スクロール含む）で音を始める
     let started = false;

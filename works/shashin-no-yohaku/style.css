@@ -42,7 +42,7 @@
 .story p { margin: 0 0 6.4rem; font-size: 1.05rem; }
 .story .quote-line { text-align: center; font-size: 1.1rem; margin: 5.4rem 0 6.8rem; color: #f0ebe0; }
 .story .brk { text-align: center; color: #6f675a; letter-spacing: 0.1em; margin: 2rem 0 8rem; }
-.story .end-mark { text-align: center; color: #8a8275; letter-spacing: 0.4em; margin-top: 4rem; }
+.story .end-mark { text-align: center; color: #8a8275; letter-spacing: 0.15em; margin-top: 4rem; }
 .story .slow-reveal { min-height: 1.9em; }
 
 /* 祖母の手帳（〈…〉）：鉛筆で書かれていくように現れる */
