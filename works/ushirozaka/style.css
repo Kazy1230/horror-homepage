@@ -476,6 +476,7 @@ body.us-cold .story { filter: saturate(0.25) brightness(0.92) hue-rotate(185deg)
 
 .story .strong-line.slow-reveal { min-height: 1.8em; }
 .story .slow-reveal { min-height: 1.8em; }
+.story .end-mark { text-align: center; color: #8a8275; letter-spacing: 0.4em; margin-top: 4rem; }
 .story .gomen { font-size: 2rem; letter-spacing: 0.2em; color: #d4152a; }
 
 @media (max-width: 600px) {

@@ -88,6 +88,17 @@
       this.ts = this.el.querySelector(".cx-cam__ts");
       return this.el;
     },
+    // 映像は長い場面なので3秒では消さないが、画面を塞いだままにしないよう、最後の動きから10秒で閉じる
+    keep() {
+      clearTimeout(this.autoTimer);
+      this.autoTimer = setTimeout(() => this.hide(), 10000);
+    },
+    wake() {
+      this.el.classList.add("is-on");
+      if (this.el.classList.contains("is-big")) this.dim.classList.add("is-on");
+      this.startGrain();
+      this.keep();
+    },
     startGrain() {
       if (this.grainTimer) return;
       const w = this.canvas.width;
@@ -132,6 +143,7 @@
     // コマを切り替える。jolt:true なら、切り替わりでブレる（映像が飛んだ感じ）
     frame(name, { jolt = false } = {}) {
       this.ensure();
+      if (!this.opening) this.wake();
       this.stage.querySelectorAll(".cx-cam__frame").forEach((im) => im.classList.toggle("is-on", im.dataset.f === name));
       if (jolt) {
         this.el.classList.remove("is-jolt");
@@ -149,7 +161,9 @@
     show({ big = false, frame = "room-closed", label = "CAM 01", clock = null, dim = true } = {}) {
       this.ensure();
       this.reset();
+      this.opening = true;
       this.frame(frame);
+      this.opening = false;
       this.label(label);
       this.setClock(clock);
       this.startGrain();
@@ -157,9 +171,11 @@
       this.dim.classList.toggle("is-on", big && dim);
       void this.el.offsetWidth;
       this.el.classList.add("is-on");
+      this.keep();
     },
     hide() {
       if (!this.el) return;
+      clearTimeout(this.autoTimer);
       this.el.classList.remove("is-on");
       this.dim.classList.remove("is-on");
       setTimeout(() => {
@@ -169,6 +185,7 @@
     // 小窓 ⇄ 画面いっぱい。位置と大きさを滑らかに繋ぐ（FLIP）
     morph(big, { dim = true } = {}) {
       this.ensure();
+      this.keep();
       const el = this.el;
       if (el.classList.contains("is-big") === big) return;
       const first = el.getBoundingClientRect();
@@ -188,6 +205,7 @@
       );
     },
     zoom({ x = 30, y = 30, scale = 2.4, ms = 9000 } = {}) {
+      this.keep();
       this.stage.style.setProperty("--zx", x + "%");
       this.stage.style.setProperty("--zy", y + "%");
       this.stage.style.setProperty("--zt", ms + "ms");
@@ -227,9 +245,14 @@
     set(flags) {
       this.ensure();
       Object.entries(flags).forEach(([k, v]) => this.el.classList.toggle(k, !!v));
+      // 変化があるたびに、そこから約3秒で消える
+      if (this.el.classList.contains("is-on")) {
+        clearTimeout(this.hideTimer);
+        this.hideTimer = setTimeout(() => this.hide(), 3000);
+      }
     },
     // 本文を読む邪魔にならないよう、hideAfter ms 経つと天井は消える
-    show(flags = {}, hideAfter = 15000) {
+    show(flags = {}, hideAfter = 3000) {
       this.set(flags);
       void this.el.offsetWidth;
       this.el.classList.add("is-on");
@@ -249,7 +272,8 @@
       return { x: r.left + r.width / 2, y: r.top + cy, w: (kind === "vent" ? 380 : 210) * scale };
     },
     // 懐中電灯の光が、点検口のあたりをゆっくり舐めるように動く
-    sweep(ms = 6000) {
+    sweep(ms = 2800) {
+      ms = Math.min(ms, 2800);
       this.ensure();
       const beam = this.el.querySelector(".cx-ceiling__beam");
       this.el.classList.add("is-beam");
@@ -273,6 +297,8 @@
 
   /* ---------------- 暗がりの目（写真の目が、暗闇にぼうっと浮かぶ） ---------------- */
   async function eyes({ x = "50%", y = "12%", ms = 1800, near = false, blinks = 1, width, opacity, fade, blur } = {}) {
+    ms = Math.min(ms, 2200);
+    fade = Math.min(fade != null ? fade : 350, 900);
     const el = div("cx-eyes");
     el.style.left = x;
     el.style.top = y;
@@ -326,11 +352,11 @@
   function cold(on, ms = 0) {
     if (!document.querySelector(".cx-cold-ov")) div("cx-cold-ov");
     document.body.classList.toggle("cx-cold", on);
-    if (on && ms) setTimeout(() => document.body.classList.remove("cx-cold"), ms);
+    if (on) setTimeout(() => document.body.classList.remove("cx-cold"), Math.min(ms || 3000, 3000));
   }
   function stale(on, ms = 0) {
     document.body.classList.toggle("cx-stale", on);
-    if (on && ms) setTimeout(() => document.body.classList.remove("cx-stale"), ms);
+    if (on) setTimeout(() => document.body.classList.remove("cx-stale"), Math.min(ms || 3000, 3000));
   }
 
   // 点検口／通気口の暗がりの中に、目を浮かべる

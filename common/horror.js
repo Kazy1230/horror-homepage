@@ -7,6 +7,8 @@
   "use strict";
 
   const sfxRegistry = new Map();
+  // 本文を読む邪魔にならないよう、画面にかぶる一瞬の飾りは長くても約3秒で消えはじめる（音の長さは変えない）
+  const MAX_VISUAL = 3000;
   let audioUnlocked = false;
   let audioCtx = null;
 
@@ -484,6 +486,7 @@
     const interval = 60000 / bpm;
     overlay.style.setProperty("--hfx-heartbeat-duration", interval + "ms");
     overlay.classList.add("hfx-active");
+    setTimeout(() => overlay.classList.remove("hfx-active"), Math.min(duration, MAX_VISUAL));
 
     let elapsed = 0;
     const timer = setInterval(() => {
@@ -1072,6 +1075,7 @@
   }
 
   let silenceTimer = null;
+  let silenceVisualTimer = null;
 
   // 「虫の声がやんだ」「足音が止まった」を作る。BGMと環境音を一瞬で消し、画面の四隅を暗くして、
   // duration 後にゆっくり戻す。restore:false なら unsilence() を呼ぶまで無音のまま。
@@ -1082,6 +1086,12 @@
       const ov = ensureOverlay("hfx-silence-overlay");
       ov.style.transitionDuration = "0.35s";
       ov.classList.add("hfx-active");
+      clearTimeout(silenceVisualTimer);
+      silenceVisualTimer = setTimeout(() => {
+        ov.style.transitionDuration = "1200ms";
+        ov.classList.remove("hfx-active");
+        document.body.classList.remove("hfx-silent");
+      }, MAX_VISUAL);
     }
     clearTimeout(silenceTimer);
     return new Promise((resolve) => {
@@ -1095,6 +1105,7 @@
 
   function unsilence({ restoreMs = 3000 } = {}) {
     clearTimeout(silenceTimer);
+    clearTimeout(silenceVisualTimer);
     audioLayers().forEach((a) => rampVolume(a, a._hfxTarget != null ? a._hfxTarget : 0.3, restoreMs));
     const ov = document.querySelector(".hfx-silence-overlay");
     if (ov) {
@@ -1110,6 +1121,8 @@
       { x: 36, h: 52, lean: -2 },
       { x: 62, h: 42, lean: 4 },
     ];
+    duration = Math.min(duration, MAX_VISUAL);
+    fadeIn = Math.min(fadeIn, 1000);
     const root = ensureOverlay("hfx-shadows");
     root.innerHTML = "";
     root.style.setProperty("--hfx-shadow-in", fadeIn + "ms");
@@ -1135,7 +1148,7 @@
   const PHONE_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 
-  function notify({ app = "電話", title = "不在着信", body = "", time = "いま", duration = 5600, sound = "phone", vibrate = true } = {}) {
+  function notify({ app = "電話", title = "不在着信", body = "", time = "いま", duration = MAX_VISUAL, sound = "phone", vibrate = true } = {}) {
     const el = document.createElement("div");
     el.className = "hfx-notify";
     el.setAttribute("role", "status");

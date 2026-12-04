@@ -76,6 +76,9 @@ const Red = {
   },
   // 座標は画面の%。ms で引かれ、hold のあいだ残り、fade で消える
   line({ x1, y1, x2, y2, ms = 3000, hold = 3500, fade = 1800, layer = "front", sheen = false, opacity = 1 } = {}) {
+    ms = Math.min(ms, 2400);
+    hold = Math.max(0, Math.min(hold, 3000 - ms));
+    fade = Math.min(fade, 1200);
     this.ensure();
     const host = layer === "back" ? this.back : this.front;
     const svg = document.createElementNS(SVGNS, "svg");
@@ -132,7 +135,8 @@ const Red = {
       setTimeout(tick, ms);
     });
   },
-  rim(ms = 3500) {
+  rim(ms = 3000) {
+    ms = Math.min(ms, 3000);
     let el = document.querySelector(".us-rim");
     if (!el) {
       el = Object.assign(document.createElement("div"), { className: "us-rim" });
@@ -172,6 +176,8 @@ const MapCard = {
     this.ensure();
     void this.el.offsetWidth;
     this.el.classList.add("is-on");
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.hide(), 8000);
   },
   hide() {
     if (this.el) this.el.classList.remove("is-on");
@@ -216,17 +222,26 @@ const Glass = {
     this.refl = this.el.querySelector(".us-glass__refl");
     return this.el;
   },
+  // 長い場面なので3秒では消さないが、画面を塞いだままにしないよう、最後の動きから8秒で閉じる
+  keep() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.hide(), 8000);
+  },
   show() {
     this.ensure();
+    this.keep();
     this.el.classList.remove("is-reveal");
     void this.el.offsetWidth;
     this.el.classList.add("is-on");
   },
   reveal() {
     this.ensure().classList.add("is-on", "is-reveal");
+    this.keep();
   },
   flick() {
     this.ensure();
+    this.el.classList.add("is-on");
+    this.keep();
     this.el.classList.remove("is-flick");
     void this.el.offsetWidth;
     this.el.classList.add("is-flick");
@@ -234,6 +249,8 @@ const Glass = {
   // 列の先頭（手前の人）へ、じわじわ寄っていく
   zoom(ms = 5000, scale = 2.1) {
     this.ensure();
+    this.el.classList.add("is-on", "is-reveal");
+    this.keep();
     this.refl.style.setProperty("--zt", ms + "ms");
     this.refl.style.transform = "scaleX(-1) scale(" + scale + ")";
   },
@@ -277,16 +294,17 @@ const Lids = {
 function cold(on, ms = 0) {
   if (!document.querySelector(".us-cold-ov")) document.body.appendChild(Object.assign(document.createElement("div"), { className: "us-cold-ov" }));
   document.body.classList.toggle("us-cold", on);
-  if (on && ms) setTimeout(() => document.body.classList.remove("us-cold"), ms);
+  if (on) setTimeout(() => document.body.classList.remove("us-cold"), Math.min(ms || 3000, 3000));
 }
 
 function toggleClass(cls, ms) {
   document.body.classList.add(cls);
-  if (ms) setTimeout(() => document.body.classList.remove(cls), ms);
+  setTimeout(() => document.body.classList.remove(cls), Math.min(ms || 3000, 3000));
 }
 
 // 大きな一言（画面の中央に、赤く浮かぶ）
 function word(text, ms = 2600) {
+  ms = Math.min(ms, 3000);
   const el = Object.assign(document.createElement("div"), { className: "us-word", textContent: text });
   document.body.appendChild(el);
   void el.offsetWidth;
@@ -298,7 +316,8 @@ function word(text, ms = 2600) {
 }
 
 // 画面の隅に、坂の写真がぼんやり覗く
-function peek({ corner = "tr", ms = 3600, opacity = 0.5 } = {}) {
+function peek({ corner = "tr", ms = 3000, opacity = 0.5 } = {}) {
+  ms = Math.min(ms, 3000);
   const el = Object.assign(document.createElement("div"), { className: "us-peek" });
   const pos = { tr: ["8vh", "auto", "auto", "2vw"], tl: ["8vh", "2vw", "auto", "auto"], br: ["auto", "auto", "6vh", "2vw"], bl: ["auto", "2vw", "6vh", "auto"] }[corner];
   [el.style.top, el.style.left, el.style.bottom, el.style.right] = pos;
@@ -680,6 +699,7 @@ const scenes = {
     // 体が、後ろへ回りかける：画面が、ゆっくりと横を向く
     document.body.classList.remove("us-turn-snap");
     document.body.classList.add("us-turn");
+    setTimeout(() => document.body.classList.remove("us-turn"), 4000);
     S("creaking", { volume: 0.3, rate: 0.55, lowpass: 900, wet: 0.5 });
     HorrorFX.heartbeat({ duration: 4200, bpm: 100, volume: 0.32 });
   },
@@ -720,6 +740,7 @@ const scenes = {
   async "p6-close"() {
     Look.arm(3);
     Lids.close(1900);
+    setTimeout(() => Lids.open(600), 4000);
     await sleep(1300);
     Glass.hide();
   },
@@ -786,6 +807,7 @@ const scenes = {
   },
   "p7-caught"() {
     document.body.classList.add("us-dim");
+    setTimeout(() => document.body.classList.remove("us-dim"), 3000);
     S("breath-a", { volume: 0.45, rate: 0.75, pan: 0, wet: 0.08, lowpass: 0, delay: 600 });
   },
   async "p7-behind"() {
