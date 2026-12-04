@@ -11,7 +11,7 @@
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.05),
     0 50px 120px -25px rgba(0, 0, 0, 0.95);
-  transition: transform 2.8s cubic-bezier(0.45, 0, 0.25, 1);
+  transition: transform 1.4s cubic-bezier(0.45, 0, 0.25, 1);
 }
 
 .story .work-title {
@@ -237,7 +237,7 @@ body.sy-pull .story { transform: translateX(min(46px, 4vw)) scale(1.015); transi
   filter: invert(1) brightness(0.55) blur(2.4px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 3.2s ease;
+  transition: opacity 1s ease;
 }
 .sy-ghost.is-on { opacity: var(--go, 0.24); }
 .sy-zori {
@@ -249,7 +249,7 @@ body.sy-pull .story { transform: translateX(min(46px, 4vw)) scale(1.015); transi
   opacity: 0;
   pointer-events: none;
   filter: brightness(0.48) saturate(0.75) sepia(0.25) blur(0.8px) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.9));
-  transition: opacity 2s ease, right 2.4s ease;
+  transition: opacity 0.9s ease, right 1.2s ease;
 }
 .sy-zori.is-on { opacity: 0.78; right: 10px; }
 

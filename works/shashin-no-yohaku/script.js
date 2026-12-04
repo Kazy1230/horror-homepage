@@ -10,6 +10,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rand = (a, b) => a + Math.random() * (b - a);
 const S = (name, opts) => HorrorFX.playSample(name, opts);
 
+// 本文を読む邪魔にならないように、画面にかぶる演出はどれも約3秒で消えはじめる
+const HOLD = 3000;
+
 const BGM = {
   album: ["bgm-album.mp3", 0.16],
   still: ["bgm-still.mp3", 0.2],
@@ -50,7 +53,7 @@ const Photo = {
     i.style.opacity = opacity;
     return i;
   },
-  show(name, { ms = 6000, dim = true } = {}) {
+  show(name, { dim = true } = {}) {
     this.ensure();
     clearTimeout(this.timer);
     this.frame.innerHTML = "";
@@ -60,10 +63,10 @@ const Photo = {
     void this.box.offsetWidth;
     this.box.classList.add("is-on");
     this.dim.classList.toggle("is-on", dim);
-    if (ms) this.timer = setTimeout(() => this.hide(), ms);
+    this.timer = setTimeout(() => this.hide(), HOLD);
   },
   // 次の写真へ。ms をかけて重ねて切り替える
-  swap(name, ms = 2400) {
+  swap(name, ms = 1200) {
     this.ensure();
     const next = this.make(name, 0);
     next.style.setProperty("--sw", ms + "ms");
@@ -80,14 +83,13 @@ const Photo = {
     i.style.transform = "scale(" + scale + ")";
   },
   // 印画紙に、像がじわじわ浮かび上がる
-  develop(name, { ms = 9000, hold = 9000 } = {}) {
-    this.show(name, { ms: 0 });
+  develop(name, { ms = 2200 } = {}) {
+    this.show(name);
     const i = this.frame.firstChild;
     this.box.classList.add("is-undeveloped");
     i.style.setProperty("--dt", ms + "ms");
     void i.offsetWidth;
-    setTimeout(() => this.box.classList.remove("is-undeveloped"), 400);
-    this.timer = setTimeout(() => this.hide(), ms + hold);
+    setTimeout(() => this.box.classList.remove("is-undeveloped"), 200);
   },
   hide() {
     if (!this.box) return;
@@ -101,7 +103,7 @@ const Photo = {
 const Finder = {
   box: null,
   timer: null,
-  show(name, { ms = 7000 } = {}) {
+  show(name) {
     if (!this.box) {
       this.box = el("sy-finder", '<div class="sy-finder__glass"></div>');
       this.glass = this.box.firstChild;
@@ -110,9 +112,9 @@ const Finder = {
     this.glass.innerHTML = '<img src="' + img("photo-" + name) + '" alt="">';
     void this.box.offsetWidth;
     this.box.classList.add("is-on");
-    if (ms) this.timer = setTimeout(() => this.hide(), ms);
+    this.timer = setTimeout(() => this.hide(), HOLD);
   },
-  swap(name, ms = 1600) {
+  swap(name, ms = 1000) {
     if (!this.box || !this.box.classList.contains("is-on")) return this.show(name);
     const i = document.createElement("img");
     i.src = img("photo-" + name);
@@ -134,7 +136,7 @@ const Finder = {
 const Win = {
   box: null,
   timer: null,
-  light(name = "aki", { ms = 6000 } = {}) {
+  light(name = "aki") {
     if (!this.box) {
       this.box = el("sy-window", '<div class="sy-window__pane"><img alt=""><div class="sy-window__light"></div></div>');
       this.pic = this.box.querySelector("img");
@@ -147,25 +149,25 @@ const Win = {
       void this.box.offsetWidth;
       this.box.classList.add("is-lit");
       S("bulb", { volume: 0.18, wet: 0.7 });
-    }, 1400);
-    this.timer = setTimeout(() => this.box.classList.remove("is-on"), ms);
+    }, 600);
+    this.timer = setTimeout(() => this.box.classList.remove("is-on"), HOLD);
   },
 };
 
 /* ---------------- 右の余白に立つもの ---------------- */
 let ghostEl = null;
 let ghostTimer = null;
-function ghost({ ms = 7000, opacity = 0.24 } = {}) {
+function ghost({ opacity = 0.24 } = {}) {
   if (!ghostEl) ghostEl = el("sy-ghost");
   clearTimeout(ghostTimer);
   ghostEl.style.setProperty("--go", opacity);
   void ghostEl.offsetWidth;
   ghostEl.classList.add("is-on");
-  ghostTimer = setTimeout(() => ghostEl.classList.remove("is-on"), ms);
+  ghostTimer = setTimeout(() => ghostEl.classList.remove("is-on"), HOLD);
 }
 
 let zoriEl = null;
-function zori(ms = 7000) {
+function zori() {
   if (!zoriEl) {
     zoriEl = document.createElement("img");
     zoriEl.className = "sy-zori";
@@ -175,13 +177,13 @@ function zori(ms = 7000) {
   }
   void zoriEl.offsetWidth;
   zoriEl.classList.add("is-on");
-  setTimeout(() => zoriEl.classList.remove("is-on"), ms);
+  setTimeout(() => zoriEl.classList.remove("is-on"), HOLD);
 }
 
 // 本文が左へ寄って、右にひとりぶんの余白ができる
-function aside(ms = 8000) {
+function aside() {
   document.body.classList.add("sy-aside");
-  setTimeout(() => document.body.classList.remove("sy-aside"), ms);
+  setTimeout(() => document.body.classList.remove("sy-aside"), HOLD);
 }
 
 function shutter({ volume = 0.7, flash = true } = {}) {
@@ -220,15 +222,14 @@ const scenes = {
     S("ice", { volume: 0.45, wet: 0.2, pan: -0.3 });
   },
   "a-photos"() {
-    Photo.show("aki", { ms: 6500 });
+    Photo.show("aki");
   },
   "a-aside"() {
-    aside(9000);
+    aside();
   },
   "a-faint"() {
-    Photo.show("aki", { ms: 0 });
-    setTimeout(() => Photo.swap("faint", 3800), 1600);
-    setTimeout(() => Photo.hide(), 9500);
+    Photo.show("aki");
+    setTimeout(() => Photo.swap("faint", 1400), 700);
   },
   "a-mole"() {
     quiet(3200);
@@ -241,10 +242,10 @@ const scenes = {
   },
   "a-thatchild"() {
     quiet(3600, true);
-    ghost({ ms: 8000, opacity: 0.18 });
+    ghost({ opacity: 0.18 });
   },
   "a-funeral"() {
-    Photo.show("full", { ms: 6500 });
+    Photo.show("full");
   },
   "a-squeeze"() {
     S("clicks", { volume: 0.45, duration: 2.6, wet: 0.3 });
@@ -253,48 +254,47 @@ const scenes = {
     for (let i = 0; i < 9; i++) S("pen", { volume: 0.22, offset: 2 + i, duration: 0.07, wet: 0.2, pan: -0.6 + i * 0.15, delay: i * 420 });
   },
   "a-missing"() {
-    Photo.show("full", { ms: 0 });
+    Photo.show("full");
     quiet(4200, true);
-    setTimeout(() => Photo.swap("aki", 3000), 1800);
-    setTimeout(() => Photo.hide(), 8000);
+    setTimeout(() => Photo.swap("aki", 1200), 900);
   },
   "a-phone"() {
     S("dial", { volume: 0.32, offset: 0.4, duration: 6, wet: 0.3 });
   },
   "a-notalone"() {
-    ghost({ ms: 8000, opacity: 0.22 });
+    ghost({ opacity: 0.22 });
     HorrorFX.heartbeat({ duration: 3200, bpm: 70, volume: 0.24 });
   },
   "a-again"() {
     S("clicks", { volume: 0.45, duration: 2.4, wet: 0.3 });
   },
   "a-hold"() {
-    aside(10000);
+    aside();
     S("step-zori", { volume: 0.18, offset: 2, duration: 0.8, pan: 0.9, wet: 0.5, delay: 2600 });
   },
   async "a-inhale"() {
     quiet(5200);
     await sleep(900);
     inhaleRight(0.65);
-    ghost({ ms: 4200, opacity: 0.28 });
+    ghost({ opacity: 0.28 });
     await sleep(2300);
     shutter({ volume: 0.8 });
   },
   "a-waited"() {
-    zori(9000);
-    ghost({ ms: 9000, opacity: 0.16 });
+    zori();
+    ghost({ opacity: 0.16 });
   },
 
   /* ===== へり ===== */
   "h-window"() {
-    Win.light("aki", { ms: 6500 });
+    Win.light("aki");
   },
   "h-zori"() {
-    zori(7000);
+    zori();
   },
   "h-notyet"() {
     S("child-cry", { volume: 0.12, offset: 0.4, duration: 2.4, pan: 0.85, wet: 0.5, lowpass: 3200 });
-    ghost({ ms: 6000, opacity: 0.16 });
+    ghost({ opacity: 0.16 });
   },
   "h-years"() {
     quiet(3800);
@@ -305,7 +305,7 @@ const scenes = {
     S("clicks", { volume: 0.4, duration: 3, wet: 0.3 });
   },
   "s-left"() {
-    Photo.show("aki", { ms: 6000 });
+    Photo.show("aki");
   },
   "s-words"() {
     quiet(3000);
@@ -316,12 +316,11 @@ const scenes = {
   },
   "s-finder"() {
     S("page", { volume: 0.3 });
-    Finder.show("aki", { ms: 7000 });
+    Finder.show("aki");
   },
   "s-closer"() {
-    Finder.show("aki", { ms: 0 });
-    setTimeout(() => Finder.swap("full", 2600), 1200);
-    setTimeout(() => Finder.hide(), 9000);
+    Finder.show("aki");
+    setTimeout(() => Finder.swap("full", 1200), 800);
   },
   "s-closed"() {
     Finder.swap("full", 1600);
@@ -332,7 +331,7 @@ const scenes = {
     quiet(3600);
   },
   "s-only"() {
-    Photo.show("full", { ms: 6500 });
+    Photo.show("full");
     quiet(3000);
   },
   "s-where"() {
@@ -343,9 +342,8 @@ const scenes = {
     HorrorFX.heartbeat({ duration: 3000, bpm: 56, volume: 0.24 });
   },
   "s-stand"() {
-    Finder.show("aki", { ms: 0 });
-    setTimeout(() => Finder.swap("child", 3200), 1400);
-    setTimeout(() => Finder.hide(), 9500);
+    Finder.show("aki");
+    setTimeout(() => Finder.swap("child", 1400), 700);
   },
   "s-fingers"() {
     fingers();
@@ -359,13 +357,12 @@ const scenes = {
     quiet(3600, true);
   },
   "y-finder"() {
-    Finder.show("child", { ms: 8000 });
+    Finder.show("child");
     fingers();
   },
   "y-push"() {
-    Finder.show("child", { ms: 0 });
-    setTimeout(() => Finder.swap("full", 2000), 2200);
-    setTimeout(() => Finder.hide(), 9000);
+    Finder.show("child");
+    setTimeout(() => Finder.swap("full", 1100), 1200);
   },
   "y-shutter"() {
     Finder.hide();
@@ -374,12 +371,11 @@ const scenes = {
     quiet(3800);
   },
   "y-enter"() {
-    Finder.show("child", { ms: 0 });
+    Finder.show("child");
     setTimeout(() => {
-      Finder.swap("full", 3400);
+      Finder.swap("full", 1500);
       S("breath-sharp", { volume: 0.3, offset: 0.2, duration: 2.6, pan: 0.6, wet: 0.4 });
-    }, 1200);
-    setTimeout(() => Finder.hide(), 7500);
+    }, 700);
   },
   "y-nomole"() {
     HorrorFX.heartbeat({ duration: 3200, bpm: 64, volume: 0.22 });
@@ -389,16 +385,15 @@ const scenes = {
   },
   "y-develop"() {
     S("page", { volume: 0.3 });
-    Photo.develop("full", { ms: 8000, hold: 3000 });
+    Photo.develop("full");
   },
   "y-there"() {
-    Photo.show("edge", { ms: 8000 });
+    Photo.show("edge");
     quiet(3000);
   },
   "y-edge"() {
-    Photo.show("edge", { ms: 0 });
-    setTimeout(() => Photo.zoom(96, 96, 3.2, 5500), 900);
-    setTimeout(() => Photo.hide(), 10500);
+    Photo.show("edge");
+    setTimeout(() => Photo.zoom(96, 96, 3.2, 2000), 500);
   },
   "y-me"() {
     quiet(4200, true);
@@ -416,23 +411,23 @@ const scenes = {
     await whiteout(500);
   },
   "e-waiting"() {
-    ghost({ ms: 8000, opacity: 0.26 });
+    ghost({ opacity: 0.26 });
   },
   "e-smell"() {
     S("rin", { volume: 0.22, wet: 0.8 });
     S("ice", { volume: 0.18, wet: 0.7, pan: -0.4, delay: 1800 });
   },
   "e-seat"() {
-    aside(9000);
+    aside();
     quiet(2600);
   },
   "e-funeral"() {
-    Win.light("full", { ms: 7000 });
+    Win.light("full");
     S("rin", { volume: 0.3, wet: 0.7, delay: 1600 });
   },
   async "e-flash"() {
-    Win.light("full", { ms: 4000 });
-    await sleep(1500);
+    Win.light("full");
+    await sleep(800);
     HorrorFX.flash({ color: "#ffffff", duration: 260 });
   },
   "e-thrown"() {
@@ -443,7 +438,7 @@ const scenes = {
     document.body.classList.add("sy-pull");
     S("breath-sharp", { volume: 0.55, offset: 0, duration: 3.4, rate: 0.7, pan: 0.7, wet: 0.7 });
     HorrorFX.heartbeat({ duration: 3600, bpm: 96, volume: 0.3 });
-    setTimeout(() => document.body.classList.remove("sy-pull"), 5200);
+    setTimeout(() => document.body.classList.remove("sy-pull"), HOLD);
   },
   async "e-taken"() {
     document.body.classList.remove("sy-pull");
@@ -460,20 +455,20 @@ const scenes = {
   },
   "i-step"() {
     S("step-zori", { volume: 0.4, offset: 2, duration: 0.8, pan: 0.85, wet: 0.35, delay: 900 });
-    setTimeout(() => zori(9000), 900);
+    setTimeout(() => zori(), 900);
   },
   "i-hand"() {
     quiet(4200);
-    ghost({ ms: 8000, opacity: 0.24 });
+    ghost({ opacity: 0.24 });
   },
   "i-photo"() {
-    Photo.show("faint", { ms: 7000 });
+    Photo.show("faint");
   },
   "i-next"() {
-    aside(9000);
+    aside();
   },
   "i-last"() {
-    Win.light("child", { ms: 11000 });
+    Win.light("child");
     S("rin", { volume: 0.25, wet: 0.8, delay: 3000 });
   },
 };
@@ -560,7 +555,7 @@ document.addEventListener("DOMContentLoaded", () => {
       n++;
       shutter({ volume: 0.8 });
       await sleep(500);
-      Photo.show(n === 1 ? "aki" : n < 4 ? "faint" : "child", { ms: 4200 });
+      Photo.show(n === 1 ? "aki" : n < 4 ? "faint" : "child");
       if (n >= 3) setTimeout(() => inhaleRight(0.4), 1600);
     });
   }
