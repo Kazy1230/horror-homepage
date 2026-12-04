@@ -1,0 +1,271 @@
+/* 「写真の余白」固有の見た目。共通演出は ../../common/horror.css 側 */
+
+.story {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10vh 1.5rem 30vh;
+  background: var(--hfx-frame-bg);
+  color: #dcd7cc;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 50px 120px -25px rgba(0, 0, 0, 0.95);
+  transition: transform 2.8s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.story .work-title {
+  text-align: center;
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  color: #827a6c;
+  margin: 0 0 1.5rem;
+}
+.story h1 {
+  font-size: 1.9rem;
+  letter-spacing: 0.35em;
+  text-indent: 0.35em;
+  text-align: center;
+  margin: 0 0 4.5rem;
+  font-weight: normal;
+}
+.story h2 {
+  font-size: 1.25rem;
+  letter-spacing: 0.2em;
+  text-align: center;
+  margin: 0 0 4.5rem;
+  font-weight: normal;
+  color: #e4dccb;
+}
+.story .page-h { font-size: 1.4rem; }
+
+.story p { margin: 0 0 6.4rem; font-size: 1.05rem; }
+.story .quote-line { text-align: center; font-size: 1.1rem; margin: 5.4rem 0 6.8rem; color: #f0ebe0; }
+.story .brk { text-align: center; color: #6f675a; letter-spacing: 0.1em; margin: 2rem 0 8rem; }
+.story .end-mark { text-align: center; color: #8a8275; letter-spacing: 0.4em; margin-top: 4rem; }
+.story .slow-reveal { min-height: 1.9em; }
+
+/* 祖母の手帳（〈…〉）：鉛筆で書かれていくように現れる */
+.story .note-hand {
+  font-family: "Zen Kurenaido", "Yu Mincho", "游明朝", serif;
+  font-size: 1.18rem;
+  line-height: 2.1;
+  letter-spacing: 0.05em;
+  color: #e6dbbd;
+  padding: 0.4em 0.9em;
+  border-left: 2px solid rgba(150, 120, 80, 0.65);
+  background: rgba(110, 90, 55, 0.13);
+  min-height: 2.9em;
+}
+.story .note-hand .hfx-ch { opacity: 0; transition: opacity 0.14s linear; }
+.story .note-hand .hfx-ch.hfx-on { opacity: 1; }
+
+/* ---------- ボタン・ナビ ---------- */
+.btn-row { display: flex; justify-content: center; margin: 3rem 0; }
+.manual-btn {
+  background: none;
+  border: 1px solid #5c5548;
+  color: #b4ac9c;
+  padding: 0.65em 1.8em;
+  font-family: inherit;
+  font-size: 0.95rem;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+}
+.manual-btn:hover { color: #fff; border-color: #9a907c; }
+.chapter-nav {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  padding-top: 2rem;
+  margin-top: 3rem;
+  border-top: 1px solid #2a2a2a;
+}
+.chapter-nav .prev.is-disabled,
+.chapter-nav .next.is-disabled { color: #444; pointer-events: none; }
+.chapter-nav a { color: #999; text-decoration: none; }
+.chapter-nav a:hover { color: #fff; }
+.back-link { display: block; text-align: center; margin-top: 5rem; color: #666; font-size: 0.78rem; }
+
+/* ---------- へり：季節のない、曇りの午後三時 ---------- */
+body.sy-heri .story {
+  background: #16171a;
+  color: #cfd0cc;
+}
+body.sy-heri::before { filter: blur(3px) grayscale(0.9) brightness(1.05); }
+body.sy-heri::after { background-color: rgba(120, 122, 126, 0.16); }
+
+/* ---------- 入場ゲート（右端を空けた、古い家族写真） ---------- */
+.hfx-gate.sy-gate { background: #070605; color: #ded6c4; gap: 1.2em; }
+.hfx-gate.sy-gate::before,
+.hfx-gate.sy-gate::after { display: none; }
+.sy-gate__print {
+  position: relative;
+  z-index: 2;
+  width: min(78vw, 440px);
+  padding: 10px 10px 30px;
+  background: #d9d1bd;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.9);
+  transform: rotate(-1.4deg);
+}
+.sy-gate__print img { display: block; width: 100%; filter: brightness(0.9); }
+.hfx-gate.sy-gate .hfx-gate__title { font-size: 1.4rem; }
+.hfx-gate.sy-gate .hfx-gate__note { max-width: 28em; padding: 0 1.4rem; opacity: 0.8; line-height: 1.9; }
+
+/* ---------- 写真（印画紙） ---------- */
+.sy-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 6200;
+  background: rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+.sy-dim.is-on { opacity: 1; }
+.sy-photo {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 6300;
+  width: min(90vw, 680px);
+  padding: 12px 12px 34px;
+  background: #d6cdb7;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.95);
+  transform: translate(-50%, -50%) rotate(-0.8deg) scale(0.97);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.sy-photo.is-on { opacity: 1; transform: translate(-50%, -50%) rotate(-0.8deg) scale(1); }
+.sy-photo__frame { position: relative; overflow: hidden; aspect-ratio: 1100 / 788; background: #1b1814; }
+.sy-photo__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: var(--zx, 50%) var(--zy, 50%);
+  transition: opacity var(--sw, 0.1s) linear, transform var(--zt, 0s) ease-in-out, filter var(--dt, 0s) ease-in;
+}
+.sy-photo.is-undeveloped img { filter: brightness(2.6) contrast(0.12); }
+
+/* ---------- ピントガラス（像は上下が逆さまに映る） ---------- */
+.sy-finder {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 6300;
+  width: min(90vw, 620px);
+  padding: 18px;
+  background: linear-gradient(135deg, #3a2517, #1d1009 60%, #2f1d11);
+  border-radius: 6px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.95), inset 0 0 0 2px rgba(190, 150, 90, 0.35);
+  transform: translate(-50%, -50%) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease, transform 1s ease;
+}
+.sy-finder.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.sy-finder__glass { position: relative; overflow: hidden; aspect-ratio: 1100 / 788; background: #0d0c09; }
+.sy-finder__glass img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: rotate(180deg);
+  filter: blur(0.8px) brightness(0.82) contrast(1.05);
+  transition: opacity var(--sw, 1.2s) ease;
+}
+.sy-finder__glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(20, 20, 16, 0.45), rgba(20, 20, 16, 0.45)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(20, 20, 16, 0.45), rgba(20, 20, 16, 0.45)) 0 50% / 100% 1px no-repeat,
+    radial-gradient(ellipse at 50% 45%, rgba(230, 225, 205, 0.1), rgba(0, 0, 0, 0.72) 85%);
+}
+
+/* ---------- 窓（へりの壁の窓が、ときどき白く光る） ---------- */
+.sy-window {
+  position: fixed;
+  z-index: 6100;
+  top: 14vh;
+  right: max(12px, calc(50vw - 600px));
+  width: min(40vw, 250px);
+  padding: 7px;
+  background: #4b4a47;
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+.sy-window.is-on { opacity: 0.96; }
+.sy-window__pane { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: #111; }
+.sy-window__pane img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 50%;
+  filter: grayscale(0.3) brightness(0.8);
+}
+.sy-window__pane::before,
+.sy-window__pane::after { content: ""; position: absolute; z-index: 2; background: #4b4a47; }
+.sy-window__pane::before { left: 50%; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; }
+.sy-window__pane::after { top: 50%; left: 0; right: 0; height: 5px; margin-top: -2.5px; }
+.sy-window__light { position: absolute; inset: 0; z-index: 1; background: #fff; opacity: 0; }
+.sy-window.is-lit .sy-window__light { animation: sy-light 0.9s ease-out; }
+.sy-window.is-lit img { animation: sy-move 1.3s steps(6, end); }
+@keyframes sy-light { 0% { opacity: 0; } 12% { opacity: 0.95; } 100% { opacity: 0; } }
+@keyframes sy-move { 0% { transform: none; } 40% { transform: translateX(-5px) scale(1.03); } 100% { transform: none; } }
+
+/* ---------- 右の余白：本文が少し左へ寄り、右にひとりぶん空く ---------- */
+body.sy-aside .story { transform: translateX(calc(-1 * min(110px, 6vw))); }
+body.sy-pull .story { transform: translateX(min(46px, 4vw)) scale(1.015); transition-duration: 1.2s; }
+.sy-ghost {
+  position: fixed;
+  z-index: 6000;
+  bottom: -2vh;
+  right: max(2px, calc(50vw - 480px));
+  height: 52vh;
+  aspect-ratio: 365 / 757;
+  background: url("assets/child.png") center bottom / contain no-repeat;
+  filter: invert(1) brightness(0.55) blur(2.4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 3.2s ease;
+}
+.sy-ghost.is-on { opacity: var(--go, 0.24); }
+.sy-zori {
+  position: fixed;
+  z-index: 6050;
+  right: -14px;
+  bottom: 6vh;
+  width: min(17vw, 74px);
+  opacity: 0;
+  pointer-events: none;
+  filter: brightness(0.48) saturate(0.75) sepia(0.25) blur(0.8px) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.9));
+  transition: opacity 2s ease, right 2.4s ease;
+}
+.sy-zori.is-on { opacity: 0.78; right: 10px; }
+
+.sy-white {
+  position: fixed;
+  inset: 0;
+  z-index: 8800;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.8s ease;
+}
+.sy-white.is-on { opacity: 1; transition-duration: 0.08s; }
+
+@media (max-width: 700px) {
+  body.sy-aside .story { transform: translateX(-26px); }
+  .sy-ghost { height: 36vh; right: -8px; }
+  .sy-window { top: 8vh; width: 36vw; right: 8px; }
+}

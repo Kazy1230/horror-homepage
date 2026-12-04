@@ -3,3 +3,5 @@ Thumbs.db
 .claude/
 
 .vercel
+# 原稿テキストは公開しない
+works/*/*.txt
